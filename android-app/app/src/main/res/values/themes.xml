@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.SlipTracker" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#6F5849</item>
+        <item name="android:navigationBarColor">#F6EBCE</item>
+        <item name="android:windowBackground">#F6EBCE</item>
+    </style>
+</resources>

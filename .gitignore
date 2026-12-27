@@ -1,0 +1,22 @@
+# Node / Cloudflare Wrangler
+node_modules/
+.wrangler/
+.dev.vars
+*.log
+
+# Android / Gradle
+android-app/.gradle/
+android-app/.kotlin/
+android-app/.idea/
+android-app/local.properties
+android-app/build/
+android-app/app/build/
+*.apk
+*.aab
+*.iml
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.env
+.env.*

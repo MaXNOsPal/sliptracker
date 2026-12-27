@@ -1,0 +1,14 @@
+name = "sliptracker-api"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sliptracker-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_WORKSPACE_ID = "default-family"
+# ตั้งค่าโดเมนที่อนุญาตเรียก API เช่น "https://your-dashboard.pages.dev" (เว้นว่างหรือ "*" สำหรับทดสอบ)
+ALLOWED_ORIGIN = "*"
