@@ -2629,14 +2629,16 @@
       }
     }
 
+    const DEFAULT_CLOUD_API_URL = "https://sliptracker.maxnospalm.workers.dev";
+
     // Connection & Cloud Auth Modal
     function openConnectModal() {
       const cfg = getConnConfig();
-      document.getElementById("cloudApiUrlInput").value = cfg.mode === "cloud" ? cfg.url : (localStorage.getItem("slip_cloud_url") || "");
-      document.getElementById("keyApiUrlInput").value = cfg.url || "";
+      document.getElementById("cloudApiUrlInput").value = (cfg.mode === "cloud" && cfg.url) ? cfg.url : (localStorage.getItem("slip_cloud_url") || DEFAULT_CLOUD_API_URL);
+      document.getElementById("keyApiUrlInput").value = cfg.url || DEFAULT_CLOUD_API_URL;
       document.getElementById("dashboardKeyInput").value = cfg.key || "";
       document.getElementById("defaultSenderInput").value = cfg.sender || "ปาล์ม";
-      switchConnTab(cfg.mode === "key" ? "key" : cfg.mode === "demo" ? "cloud" : "cloud");
+      switchConnTab(cfg.mode === "key" ? "key" : "cloud");
       openModal("connectModal");
     }
 

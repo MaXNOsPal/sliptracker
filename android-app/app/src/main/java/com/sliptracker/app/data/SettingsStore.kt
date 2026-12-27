@@ -46,7 +46,6 @@ class SettingsStore(context: Context) {
     }
 
     companion object {
-        const val DEFAULT_GAS_URL =
-            "https://script.google.com/macros/s/AKfycby2auTQrXBypR2io-YPkHvWhYXmKNkrNmsI3iF9Da8NAo_-urfK00SAySYBB4GOyx6z/exec"
+        const val DEFAULT_GAS_URL = "https://sliptracker.maxnospalm.workers.dev"
     }
 }
