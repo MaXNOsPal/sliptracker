@@ -1067,7 +1067,7 @@
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
-          <span id="connectBtnLabel">เชื่อมต่อ</span>
+          <span id="connectBtnLabel">ตั้งค่า</span>
         </button>
       </div>
     </div>
@@ -1075,11 +1075,15 @@
 
   <main class="container">
 
-    <!-- Workspace / Account Strip (shown when logged into Cloud Workspace) -->
+    <!-- Workspace / Couple Mode Strip -->
     <section id="workspaceBar" class="workspace-bar hidden">
       <div class="workspace-info">
-        <span>🏠 <strong id="workspaceNameLabel">บัญชีครอบครัว</strong></span>
+        <span>🏠 <strong id="workspaceNameLabel">บัญชีครอบครัว (ปาล์ม &amp; แฟน)</strong></span>
         <span id="workspaceUserLabel" style="color:var(--text-muted);"></span>
+        <div id="quickUserSwitcher" class="pill-group" style="gap:6px;">
+          <button id="whoPalmBtn" class="pill" style="padding:4px 12px; font-size:0.76rem;" onclick="setActiveRecorder('ปาล์ม')">ฉันคือ: ปาล์ม</button>
+          <button id="whoPartnerBtn" class="pill" style="padding:4px 12px; font-size:0.76rem;" onclick="setActiveRecorder('แฟน')">ฉันคือ: แฟน</button>
+        </div>
         <button id="inviteCodeChip" class="invite-chip hidden" onclick="copyInviteCode()" title="คลิกเพื่อคัดลอกรหัสเชิญสมาชิก">
           รหัสเชิญ: <span id="inviteCodeValue">------</span> 📋
         </button>
@@ -1624,11 +1628,23 @@
     let monthlyBudget = Number(localStorage.getItem("slip_monthly_budget")) || 10000;
     let workspaceMeta = { name: "", invite_code: "", userName: "" };
 
+    const DEFAULT_CLOUD_API_URL = "https://sliptracker.maxnospalm.workers.dev";
+
+    // Auto-migrate browsers that previously booted into Demo mode to Direct Family Cloud mode
+    if (localStorage.getItem("slip_config_ver") !== "v2_direct") {
+      if (!localStorage.getItem("slip_auth_token") && localStorage.getItem("slip_conn_mode") === "demo") {
+        localStorage.removeItem("slip_conn_mode");
+      }
+      localStorage.setItem("slip_config_ver", "v2_direct");
+    }
+
     function getConnConfig() {
-      const mode = localStorage.getItem("slip_conn_mode") || (localStorage.getItem("slip_gas_url") ? "key" : "demo");
+      const savedMode = localStorage.getItem("slip_conn_mode");
+      const mode = savedMode || (localStorage.getItem("slip_auth_token") ? "cloud" : "direct");
+      const savedUrl = (localStorage.getItem("slip_api_url") || localStorage.getItem("slip_gas_url") || "").replace(/\/+$/, "");
       return {
         mode,
-        url: (localStorage.getItem("slip_api_url") || localStorage.getItem("slip_gas_url") || "").replace(/\/+$/, ""),
+        url: mode === "direct" ? DEFAULT_CLOUD_API_URL : (savedUrl || DEFAULT_CLOUD_API_URL),
         token: localStorage.getItem("slip_auth_token") || "",
         key: localStorage.getItem("slip_dashboard_key") || "",
         sender: localStorage.getItem("slip_default_sender") || "ปาล์ม"
@@ -1641,9 +1657,16 @@
 
     function isLiveConnected() {
       const cfg = getConnConfig();
+      if (cfg.mode === "direct") return Boolean(cfg.url);
       if (cfg.mode === "cloud") return Boolean(cfg.url && cfg.token);
       if (cfg.mode === "key") return Boolean(cfg.url);
       return false;
+    }
+
+    function setActiveRecorder(name) {
+      localStorage.setItem("slip_default_sender", name);
+      updateWorkspaceBar();
+      showToast(`ตั้งผู้บันทึกของเครื่องนี้เป็น "${name}" แล้ว`, "success");
     }
 
     function isDarkMode() {
@@ -1783,9 +1806,11 @@
         }
 
         const now = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
-        const modeLabel = cfg.mode === "cloud"
-          ? `Cloud Workspace (${workspaceMeta.name || "เชื่อมต่อแล้ว"})`
-          : isAppsScriptUrl(cfg.url) ? "Google Sheets (Apps Script)" : "Cloud Backend (API Key)";
+        const modeLabel = cfg.mode === "direct"
+          ? "เชื่อมต่อ Cloudflare D1 แล้ว (บัญชีครอบครัว)"
+          : cfg.mode === "cloud"
+            ? `Cloud Workspace (${workspaceMeta.name || "เชื่อมต่อแล้ว"})`
+            : isAppsScriptUrl(cfg.url) ? "Google Sheets (Apps Script)" : "Cloud Backend (API Key)";
         document.getElementById("connectionStatusText").textContent = `${modeLabel} • อัปเดต ${now}`;
         updateWorkspaceBar();
         populateFilterOptions();
@@ -1798,10 +1823,10 @@
     }
 
     function activateDemoMode(closeAfter = true) {
-      localStorage.setItem("slip_conn_mode", "demo");
+      if (closeAfter) localStorage.setItem("slip_conn_mode", "demo");
       rawData = DEMO_DATA.map((item, idx) => ({ ...item, row: idx + 1, _id: idx + 1 }));
       workspaceMeta = { name: "โหมดตัวอย่าง (Demo)", invite_code: "", userName: "" };
-      document.getElementById("connectionStatusText").textContent = "โหมดข้อมูลตัวอย่าง (Demo) — กด 'เชื่อมต่อ' เพื่อเชื่อมข้อมูลจริง";
+      document.getElementById("connectionStatusText").textContent = "โหมดข้อมูลตัวอย่าง (Demo) — กด 'ตั้งค่า' เพื่อกลับไปเชื่อมข้อมูลจริง";
       updateWorkspaceBar();
       if (closeAfter) {
         closeModal("connectModal");
@@ -1817,11 +1842,23 @@
       const inviteChip = document.getElementById("inviteCodeChip");
       const logoutBtn = document.getElementById("logoutBtn");
       const connectBtnLabel = document.getElementById("connectBtnLabel");
+      const switcher = document.getElementById("quickUserSwitcher");
 
-      if (cfg.mode === "cloud" && cfg.token) {
+      if (cfg.mode === "direct") {
+        bar.classList.remove("hidden");
+        document.getElementById("workspaceNameLabel").textContent = "บัญชีครอบครัว (ปาล์ม & แฟน)";
+        document.getElementById("workspaceUserLabel").textContent = "";
+        switcher.classList.remove("hidden");
+        document.getElementById("whoPalmBtn").classList.toggle("active", cfg.sender === "ปาล์ม");
+        document.getElementById("whoPartnerBtn").classList.toggle("active", cfg.sender === "แฟน");
+        inviteChip.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        connectBtnLabel.textContent = "ตั้งค่า";
+      } else if (cfg.mode === "cloud" && cfg.token) {
         bar.classList.remove("hidden");
         document.getElementById("workspaceNameLabel").textContent = workspaceMeta.name || "บัญชีครอบครัว";
         document.getElementById("workspaceUserLabel").textContent = workspaceMeta.userName ? `• ผู้ใช้: ${workspaceMeta.userName}` : "";
+        switcher.classList.add("hidden");
         if (workspaceMeta.invite_code) {
           document.getElementById("inviteCodeValue").textContent = workspaceMeta.invite_code;
           inviteChip.classList.remove("hidden");
@@ -1833,13 +1870,16 @@
       } else if (cfg.mode === "key" && cfg.url) {
         bar.classList.remove("hidden");
         document.getElementById("workspaceNameLabel").textContent = isAppsScriptUrl(cfg.url) ? "Google Sheets" : (workspaceMeta.name || "Cloud Backend");
-        document.getElementById("workspaceUserLabel").textContent = `• ผู้ส่งเริ่มต้น: ${cfg.sender}`;
+        document.getElementById("workspaceUserLabel").textContent = "";
+        switcher.classList.remove("hidden");
+        document.getElementById("whoPalmBtn").classList.toggle("active", cfg.sender === "ปาล์ม");
+        document.getElementById("whoPartnerBtn").classList.toggle("active", cfg.sender === "แฟน");
         inviteChip.classList.add("hidden");
         logoutBtn.classList.add("hidden");
-        connectBtnLabel.textContent = "ตั้งค่าเชื่อมต่อ";
+        connectBtnLabel.textContent = "ตั้งค่า";
       } else {
         bar.classList.add("hidden");
-        connectBtnLabel.textContent = "เชื่อมต่อ";
+        connectBtnLabel.textContent = "ตั้งค่า";
       }
     }
 
@@ -2629,7 +2669,12 @@
       }
     }
 
-    const DEFAULT_CLOUD_API_URL = "https://sliptracker.maxnospalm.workers.dev";
+    function connectDirectFamily() {
+      localStorage.setItem("slip_conn_mode", "direct");
+      localStorage.setItem("slip_api_url", DEFAULT_CLOUD_API_URL);
+      closeModal("connectModal");
+      fetchExpenses();
+    }
 
     // Connection & Cloud Auth Modal
     function openConnectModal() {
@@ -2638,7 +2683,7 @@
       document.getElementById("keyApiUrlInput").value = cfg.url || DEFAULT_CLOUD_API_URL;
       document.getElementById("dashboardKeyInput").value = cfg.key || "";
       document.getElementById("defaultSenderInput").value = cfg.sender || "ปาล์ม";
-      switchConnTab(cfg.mode === "key" ? "key" : "cloud");
+      switchConnTab(cfg.mode === "cloud" ? "cloud" : "key");
       openModal("connectModal");
     }
 

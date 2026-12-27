@@ -231,9 +231,26 @@ async function authenticateRequest(request, env, bodyObj = null) {
     };
   }
 
-  // 2. Dashboard Key (Header preferred; legacy query/body supported when DASHBOARD_KEY is explicitly configured)
+  // 2. Dashboard Key (or explicit private couple/family direct mode when DASHBOARD_KEY is not set)
   const configuredKey = (env.DASHBOARD_KEY || "").trim();
+  const allowDirectFamily = String(env.ALLOW_DIRECT_FAMILY_ACCESS || "").toLowerCase() === "true";
+
   if (!configuredKey) {
+    if (allowDirectFamily) {
+      const workspaceId = env.DEFAULT_WORKSPACE_ID || "default-family";
+      const ws = await ensureDefaultWorkspace(env, workspaceId);
+      return {
+        mode: "direct",
+        token: null,
+        userId: null,
+        workspaceId,
+        senderName: (bodyObj && bodyObj.sender) || "",
+        email: "",
+        workspaceName: (ws && ws.name) || "บัญชีครอบครัว (ปาล์ม & แฟน)",
+        inviteCode: (ws && ws.invite_code) || "",
+        monthlyBudget: Number(ws && ws.monthly_budget) || 0
+      };
+    }
     throw new HttpError("เซิร์ฟเวอร์ยังไม่ได้ตั้งค่า DASHBOARD_KEY หรือกรุณาเข้าสู่ระบบด้วยบัญชีผู้ใช้", 401);
   }
 
