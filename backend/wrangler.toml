@@ -8,7 +8,7 @@ database_name = "sliptracker-db"
 database_id = "7f841a44-c33b-48ca-98f1-b0ae82557611"
 
 [vars]
-GEMINI_MODEL = "gemini-3.8-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_WORKSPACE_ID = "default-family"
 ALLOW_DIRECT_FAMILY_ACCESS = "true"
 ALLOWED_ORIGIN = "https://sliptracker-web.pages.dev,https://*.sliptracker-web.pages.dev"

@@ -325,39 +325,28 @@ ${extraContext}`;
     }
   };
 
-  const models = [...new Set([
-    env.GEMINI_MODEL || "gemini-3.8-flash",
-    "gemini-3.8-flash",
-    "gemini-helium",
-    "gemini-3.6-flash",
-    "gemini-3.5-flash-lite",
-    "gemini-3.1-flash-lite"
-  ].filter(Boolean))];
-
-  let lastError = "";
-
-  for (const model of models) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      }
-    );
-    const json = await res.json();
-    if (!json.error && json.candidates && json.candidates[0]?.content?.parts?.[0]?.text) {
-      const rawText = json.candidates[0].content.parts[0].text
-        .replace(/^```json\s*/i, "")
-        .replace(/^```\s*/i, "")
-        .replace(/\s*```$/i, "")
-        .trim();
-      return JSON.parse(rawText);
+  const model = (env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
     }
-    lastError = json.error ? json.error.message : "ไม่ได้รับคำตอบจากโมเดล";
+  );
+  const json = await res.json();
+  const textPart = json.candidates?.[0]?.content?.parts?.find(p => !p.thought && typeof p.text === "string")?.text;
+  if (!json.error && textPart) {
+    const rawText = textPart
+      .replace(/^```json\s*/i, "")
+      .replace(/^```\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+    return JSON.parse(rawText);
   }
 
-  throw new HttpError(`AI อ่านข้อมูลไม่สำเร็จ: ${lastError}`, 502);
+  const errMsg = json.error ? json.error.message : "ไม่ได้รับคำตอบจากโมเดล";
+  throw new HttpError(`AI อ่านข้อมูลไม่สำเร็จ (${model}): ${errMsg}`, 502);
 }
 
 async function insertExpense(env, workspaceId, userId, slipData, senderName) {
