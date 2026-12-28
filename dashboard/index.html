@@ -577,8 +577,12 @@
     /* Charts Grid */
     .charts-grid {
       display: grid;
-      grid-template-columns: 2fr 1.15fr;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.15fr);
       gap: 18px;
+    }
+
+    .charts-grid > * {
+      min-width: 0;
     }
 
     .section-head {
@@ -602,8 +606,8 @@
       color: var(--text-muted);
     }
 
-    .chart-box-bar { position: relative; height: 290px; }
-    .chart-box-donut { position: relative; height: 205px; }
+    .chart-box-bar { position: relative; height: 290px; width: 100%; min-width: 0; }
+    .chart-box-donut { position: relative; height: 205px; width: 100%; min-width: 0; }
 
     .cat-breakdown {
       margin-top: 14px;
@@ -945,6 +949,203 @@
     .spin { animation: spin 0.9s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* Main Page Switcher */
+    .page-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .page-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 5px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .page-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .page-switch-btn:hover:not(.active) {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .page-switch-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 3px 10px rgba(111, 88, 73, 0.22);
+    }
+
+    .page-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--text-primary);
+    }
+
+    .page-switch-btn.active .page-badge {
+      background: rgba(255, 253, 248, 0.2);
+      color: var(--accent-text);
+    }
+
+    html.dark .page-switch-btn.active .page-badge {
+      background: rgba(40, 31, 26, 0.22);
+      color: var(--accent-text);
+    }
+
+    /* Weekly Food View Components */
+    .week-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .week-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .week-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .week-status-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--text-secondary);
+    }
+
+    .week-status-chip.current {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .week-nav-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .week-select {
+      min-width: 240px;
+      width: auto;
+      font-weight: 600;
+    }
+
+    .week-day-strip {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .day-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .day-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .day-chip.today {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .day-chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      box-shadow: 0 3px 10px rgba(111, 88, 73, 0.24);
+    }
+
+    .day-chip-dow {
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .day-chip-date {
+      font-size: 0.68rem;
+      opacity: 0.78;
+    }
+
+    .day-chip-amt {
+      margin-top: 3px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .day-chip.zero .day-chip-amt {
+      opacity: 0.45;
+      font-weight: 500;
+    }
+
+    .food-day-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     /* Mobile Bottom Bar */
     .mobile-bottom-bar {
       display: none;
@@ -957,9 +1158,9 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
-      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
     }
 
     .mobile-nav-btn {
@@ -968,15 +1169,21 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      padding: 6px 4px;
+      padding: 6px 2px;
       border: none;
       border-radius: 10px;
       background: transparent;
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 0.7rem;
+      font-size: 0.67rem;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .mobile-nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      font-weight: 700;
     }
 
     .mobile-nav-btn.primary {
@@ -987,21 +1194,28 @@
     /* Responsive Breakpoints */
     @media (max-width: 1080px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .charts-grid { grid-template-columns: 1fr; }
+      .charts-grid { grid-template-columns: minmax(0, 1fr); }
       .filters-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     @media (max-width: 768px) {
       .container { padding: 14px 14px 92px; gap: 14px; }
+      .page-section { gap: 14px; min-width: 0; }
       .topbar-inner { padding: 10px 14px; }
       .desktop-only { display: none !important; }
-      .kpi-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: minmax(0, 1fr); }
       .filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .table-wrap { display: none; }
       .mobile-tx-list { display: flex; }
       .mobile-bottom-bar { display: grid; }
       .form-grid-2 { grid-template-columns: 1fr; }
       .span-2 { grid-column: span 1; }
+      .page-switch-btn { font-size: 0.8rem; padding: 9px 8px; gap: 5px; flex-wrap: wrap; }
+      .week-select { min-width: 0; width: 100%; }
+      .week-nav-controls { width: 100%; }
+      .week-day-strip { gap: 5px; }
+      .day-chip { padding: 7px 3px; }
+      .day-chip-amt { font-size: 0.68rem; }
     }
   </style>
 </head>
@@ -1093,6 +1307,19 @@
         <button id="logoutBtn" onclick="logoutCloud()" class="btn btn-danger-soft btn-sm hidden">ออกจากระบบ</button>
       </div>
     </section>
+
+    <!-- Main Page Switcher -->
+    <nav class="page-switcher" aria-label="เลือกหน้าแดชบอร์ด">
+      <button id="navPageOverview" class="page-switch-btn active" onclick="switchMainPage('overview')">
+        <span>📊 ภาพรวมทั้งหมด</span>
+      </button>
+      <button id="navPageFoodWeekly" class="page-switch-btn" onclick="switchMainPage('food-weekly')">
+        <span>🍜 อาหารรายสัปดาห์ (จ.–อา.)</span>
+        <span id="navFoodWeekBadge" class="page-badge tabular-nums">฿0</span>
+      </button>
+    </nav>
+
+    <div id="overviewPage" class="page-section">
 
     <!-- Filters Section -->
     <section class="card card-pad">
@@ -1287,33 +1514,210 @@
       </div>
     </section>
 
+    </div><!-- /overviewPage -->
+
+    <!-- Weekly Food & Drink Page (Monday Start) -->
+    <div id="foodWeeklyPage" class="page-section hidden">
+
+      <!-- Week Navigator & Sender Filter -->
+      <section class="card card-pad">
+        <div class="week-header-top">
+          <div class="week-title-wrap">
+            <div class="week-kicker">
+              <span>🍜 หมวดอาหารและเครื่องดื่ม • เริ่มสัปดาห์วันจันทร์ (จ.–อา.)</span>
+              <span id="foodWeekStatusChip" class="week-status-chip current">สัปดาห์นี้</span>
+            </div>
+            <h2 id="foodWeekRangeTitle" class="section-title" style="font-size:1.12rem;">กำลังโหลดช่วงสัปดาห์...</h2>
+          </div>
+
+          <div class="week-nav-controls">
+            <button onclick="shiftFoodWeek(-1)" class="btn btn-outline btn-sm" title="สัปดาห์ก่อนหน้า">← สัปดาห์ก่อน</button>
+            <select id="foodWeekSelect" class="select week-select" onchange="onFoodWeekSelectChange()" aria-label="เลือกสัปดาห์"></select>
+            <button onclick="shiftFoodWeek(1)" class="btn btn-outline btn-sm" title="สัปดาห์ถัดไป">สัปดาห์ถัดไป →</button>
+            <button id="foodBackToCurrentWeekBtn" onclick="jumpToCurrentFoodWeek()" class="btn btn-honey btn-sm hidden">กลับสัปดาห์นี้</button>
+          </div>
+        </div>
+
+        <div class="filters-top" style="margin-bottom:0;">
+          <div>
+            <span class="filter-label">ผู้ส่งสลิป (Sender)</span>
+            <div id="foodSenderPills" class="pill-group"></div>
+          </div>
+          <button onclick="openAddFoodModal()" class="btn btn-primary btn-sm">+ เพิ่มค่าอาหาร</button>
+        </div>
+      </section>
+
+      <!-- Weekly Food KPI Cards -->
+      <section class="kpi-grid">
+        <!-- Total Food Spend + WoW Comparison -->
+        <article class="card kpi-card kpi-highlight">
+          <div class="kpi-head">
+            <span class="kpi-title">ยอดค่าอาหารสัปดาห์นี้</span>
+            <span class="kpi-icon">🍜</span>
+          </div>
+          <div id="foodKpiTotal" class="kpi-value tabular-nums">฿0.00</div>
+          <div class="kpi-meta">
+            <span id="foodKpiRangeLabel">จ. – อา.</span>
+            <span id="foodKpiWowBadge" class="delta-badge delta-flat hidden"></span>
+          </div>
+        </article>
+
+        <!-- Weekly Food Budget -->
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">งบค่าอาหารรายสัปดาห์</span>
+            <button onclick="openFoodBudgetModal()" class="btn btn-outline btn-sm" style="padding:4px 9px;">ตั้งงบ/สัปดาห์</button>
+          </div>
+          <div>
+            <div id="foodBudgetText" class="kpi-value tabular-nums" style="font-size:1.35rem;">ยังไม่ตั้งงบ</div>
+            <div class="progress-track" style="margin-top:10px;">
+              <div id="foodBudgetFill" class="progress-fill" style="width:0%;"></div>
+            </div>
+          </div>
+          <div class="kpi-meta">
+            <span id="foodBudgetSub">กด "ตั้งงบ/สัปดาห์" เพื่อคุมค่าอาหารรายสัปดาห์</span>
+            <span id="foodBudgetPct" class="tabular-nums" style="font-weight:700;"></span>
+          </div>
+        </article>
+
+        <!-- Daily Average & Meal Count -->
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">เฉลี่ยต่อวัน &amp; จำนวนรายการ</span>
+            <span class="kpi-icon">📅</span>
+          </div>
+          <div>
+            <div id="foodKpiDailyAvg" class="kpi-value tabular-nums">฿0.00 / วัน</div>
+            <div id="foodKpiCountMeta" style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;" class="tabular-nums">0 รายการ • เฉลี่ย ฿0.00 / มื้อ</div>
+          </div>
+          <div class="kpi-meta">
+            <span>จ่ายหนักสุด: <strong id="foodKpiPeakDay" style="color:var(--text-primary);">-</strong></span>
+            <span id="foodKpiPeakAmt" class="tabular-nums" style="font-weight:700; color:var(--text-secondary);">฿0.00</span>
+          </div>
+        </article>
+
+        <!-- Sender Split (Food Only) -->
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">สัดส่วนค่าอาหารตามผู้ส่ง</span>
+            <span class="kpi-icon">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </span>
+          </div>
+          <div id="foodSenderSplitBar" class="progress-track"></div>
+          <div id="foodSenderSplitLegend" class="sender-legend"></div>
+        </article>
+      </section>
+
+      <!-- Weekly Food Charts -->
+      <section class="charts-grid">
+        <div class="card card-pad">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">ค่าอาหารรายวัน (จันทร์ → อาทิตย์)</h2>
+              <p class="section-sub">แสดงครบ 7 วันเริ่มวันจันทร์ • กดที่วันด้านล่างเพื่อกรองรายการเฉพาะวันนั้น</p>
+            </div>
+          </div>
+          <div class="chart-box-bar">
+            <canvas id="foodWeekDailyChart"></canvas>
+          </div>
+          <div id="foodDayStrip" class="week-day-strip"></div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">เทียบ 8 สัปดาห์ล่าสุด (เริ่มวันจันทร์)</h2>
+              <p class="section-sub">คลิกที่แท่งกราฟเพื่อสลับไปดูสัปดาห์นั้นได้ทันที</p>
+            </div>
+          </div>
+          <div class="chart-box-donut" style="height:215px;">
+            <canvas id="foodWeekTrendChart"></canvas>
+          </div>
+          <div style="margin-top:14px;">
+            <span class="filter-label" style="margin-bottom:6px;">ร้าน / รายการอาหารยอดนิยมในสัปดาห์นี้</span>
+            <div id="foodTopMerchants" class="cat-breakdown" style="margin-top:0; max-height:165px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Weekly Food Transactions Table + Mobile Card List -->
+      <section class="card" style="overflow:hidden;">
+        <div class="table-header-bar">
+          <div>
+            <h2 class="section-title">รายการอาหารและเครื่องดื่มในสัปดาห์</h2>
+            <p class="section-sub">แสดง <strong id="foodTableCount">0</strong> รายการ (เรียงจากล่าสุด)</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button id="foodDayFilterChip" class="food-day-badge hidden" onclick="clearFoodDayFilter()" title="คลิกเพื่อแสดงครบทั้งสัปดาห์">
+              <span id="foodDayFilterChipText"></span> ✕
+            </button>
+            <button onclick="openAddFoodModal()" class="btn btn-honey btn-sm">+ เพิ่มค่าอาหาร</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>วัน / เวลา</th>
+                <th>ผู้ส่ง</th>
+                <th>ผู้รับ / ร้านค้า</th>
+                <th>ธนาคาร</th>
+                <th>หมวดหมู่</th>
+                <th>หมายเหตุ</th>
+                <th class="text-right">ยอดเงิน</th>
+                <th class="text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="foodTxTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="foodMobileTxList" class="mobile-tx-list"></div>
+
+        <div id="foodEmptyState" class="empty-state hidden">
+          ยังไม่มีรายการอาหารและเครื่องดื่มในช่วงนี้
+        </div>
+      </section>
+
+    </div><!-- /foodWeeklyPage -->
+
   </main>
 
   <!-- Mobile Bottom Action Bar -->
   <nav class="mobile-bottom-bar" aria-label="เมนูด่วนบนมือถือ">
-    <button class="mobile-nav-btn primary" onclick="openAddModal()">
+    <button id="mobileNavOverview" class="mobile-nav-btn active" onclick="switchMainPage('overview')">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+      </svg>
+      <span>ภาพรวม</span>
+    </button>
+    <button id="mobileNavFoodWeekly" class="mobile-nav-btn" onclick="switchMainPage('food-weekly')">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+      <span>อาหาร/สัปดาห์</span>
+    </button>
+    <button class="mobile-nav-btn primary" onclick="activeMainPage === 'food-weekly' ? openAddFoodModal() : openAddModal()">
       <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
       </svg>
       <span>เพิ่มรายจ่าย</span>
+    </button>
+    <button class="mobile-nav-btn" onclick="activeMainPage === 'food-weekly' ? openFoodBudgetModal() : openBudgetModal()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>งบประมาณ</span>
     </button>
     <button class="mobile-nav-btn" onclick="fetchExpenses()">
       <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
       </svg>
       <span>รีเฟรช</span>
-    </button>
-    <button class="mobile-nav-btn" onclick="openBudgetModal()">
-      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      <span>งบประมาณ</span>
-    </button>
-    <button class="mobile-nav-btn" onclick="exportCSV()">
-      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-      </svg>
-      <span>Export</span>
     </button>
   </nav>
 
@@ -1478,6 +1882,27 @@
     </div>
   </div>
 
+  <!-- Weekly Food Budget Modal -->
+  <div id="foodBudgetModal" class="modal-backdrop hidden" onclick="onBackdropClick(event, 'foodBudgetModal')">
+    <div class="modal-box" style="max-width:420px;" role="dialog" aria-modal="true" aria-labelledby="foodBudgetModalTitle">
+      <div class="modal-head">
+        <h3 id="foodBudgetModalTitle" class="modal-title">ตั้งงบอาหารและเครื่องดื่มรายสัปดาห์</h3>
+        <button class="icon-action" onclick="closeModal('foodBudgetModal')" aria-label="ปิด">✕</button>
+      </div>
+      <p style="margin:0; font-size:0.83rem; color:var(--text-muted); line-height:1.55;">
+        กำหนดวงเงินค่าอาหารและเครื่องดื่มต่อสัปดาห์ (วันจันทร์–วันอาทิตย์) เพื่อช่วยคุมงบและคำนวณยอดใช้ได้ต่อวันที่เหลือ (ใส่ 0 เพื่อปิด)
+      </p>
+      <div class="field">
+        <label for="foodBudgetAmountInput">งบอาหารต่อสัปดาห์ (บาท)</label>
+        <input id="foodBudgetAmountInput" type="number" step="50" min="0" class="input" placeholder="เช่น 2000" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('foodBudgetModal')">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="saveFoodWeeklyBudget()">บันทึกงบรายสัปดาห์</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Connection & Auth Modal -->
   <div id="connectModal" class="modal-backdrop hidden" onclick="onBackdropClick(event, 'connectModal')">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="connectModalTitle">
@@ -1614,6 +2039,10 @@
       { date: "2026-11-03", time: "09:05", bank: "Bangkok Bank", recipient: "คุณแม่", amount: 2000, category: "โอนให้บุคคล", note: "ค่ากับข้าว", sender: "ปาล์ม" }
     ];
 
+    const FOOD_CATEGORY = "อาหารและเครื่องดื่ม";
+    const THAI_DAYS_SHORT = ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."];
+    const THAI_MONTHS_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+
     let rawData = [];
     let filteredData = [];
     let comparisonBaseData = []; // Filtered by everything EXCEPT selectedSender
@@ -1622,6 +2051,12 @@
     let pageSize = 25;
     let dailyChartInstance = null;
     let categoryChartInstance = null;
+    let activeMainPage = "overview";
+    let selectedFoodWeekStart = "";
+    let selectedFoodDay = "ALL";
+    let foodWeeklyBudget = Number(localStorage.getItem("slip_food_weekly_budget")) || 0;
+    let foodWeekDailyChartInstance = null;
+    let foodWeekTrendChartInstance = null;
     let authMode = "login";
     let pendingSlipBase64 = "";
     let pendingSlipMime = "image/jpeg";
@@ -1910,9 +2345,12 @@
       const senders = [...new Set(rawData.map(r => r.sender || "ไม่ระบุผู้ส่ง"))];
       if (!senders.includes(selectedSender) && selectedSender !== "ALL") selectedSender = "ALL";
       const pills = [{ key: "ALL", label: "ทั้งหมด" }, ...senders.map(s => ({ key: s, label: s }))];
-      document.getElementById("senderPills").innerHTML = pills.map(p =>
+      const html = pills.map(p =>
         `<button class="pill ${selectedSender === p.key ? "active" : ""}" onclick="selectSender('${escapeJs(p.key)}')">${escapeHtml(p.label)}</button>`
       ).join("");
+      document.getElementById("senderPills").innerHTML = html;
+      const foodPillsEl = document.getElementById("foodSenderPills");
+      if (foodPillsEl) foodPillsEl.innerHTML = html;
     }
 
     function selectSender(sender) {
@@ -1975,9 +2413,15 @@
       filteredData.sort((a, b) => `${b.date || ""} ${b.time || ""}`.localeCompare(`${a.date || ""} ${a.time || ""}`));
 
       updateKPIs(month);
-      updateDailyChart();
-      updateCategoryChart();
+      if (activeMainPage === "overview") {
+        updateDailyChart();
+        updateCategoryChart();
+      }
       renderTransactions();
+      updateWeeklyFoodNavBadge();
+      if (activeMainPage === "food-weekly") {
+        renderFoodWeeklyPage();
+      }
     }
 
     // KPIs (with MoM Comparison, Monthly Budget, and Fixed Sender Comparison)
@@ -2789,21 +3233,661 @@
       showToast(`คัดลอกรหัสเชิญ ${workspaceMeta.invite_code} แล้ว`, "success");
     }
 
+    // =========================================================================
+    // Weekly Food & Drink Page (Monday Start: จ. -> อา.)
+    // =========================================================================
+    function parseYMDToUTC(ymd) {
+      const m = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return NaN;
+      return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    }
+
+    function formatUTCToYMD(utcMs) {
+      const d = new Date(utcMs);
+      const y = d.getUTCFullYear();
+      const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+      const day = String(d.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDaysYMD(ymd, deltaDays) {
+      const ms = parseYMDToUTC(ymd);
+      if (!Number.isFinite(ms)) return ymd;
+      return formatUTCToYMD(ms + deltaDays * 86400000);
+    }
+
+    function getMondayYMD(ymd) {
+      const ms = parseYMDToUTC(ymd);
+      if (!Number.isFinite(ms)) return "";
+      const dow = new Date(ms).getUTCDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+      const diffToMonday = dow === 0 ? -6 : 1 - dow;
+      return formatUTCToYMD(ms + diffToMonday * 86400000);
+    }
+
+    function getDayIndexMon0(ymd) {
+      const ms = parseYMDToUTC(ymd);
+      if (!Number.isFinite(ms)) return 0;
+      return (new Date(ms).getUTCDay() + 6) % 7; // Mon=0 ... Sun=6
+    }
+
+    function formatDateShortTH(ymd) {
+      const m = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return ymd || "-";
+      return `${Number(m[3])} ${THAI_MONTHS_SHORT[Number(m[2]) - 1] || m[2]}`;
+    }
+
+    function formatDateWithDowTH(ymd) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ""))) return ymd || "-";
+      return `${THAI_DAYS_SHORT[getDayIndexMon0(ymd)]} ${formatDateShortTH(ymd)}`;
+    }
+
+    function formatWeekRangeTH(mondayYmd) {
+      const sundayYmd = addDaysYMD(mondayYmd, 6);
+      const sm = mondayYmd.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const em = sundayYmd.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!sm || !em) return `${mondayYmd} – ${sundayYmd}`;
+
+      const sy = Number(sm[1]) + 543, sMo = THAI_MONTHS_SHORT[Number(sm[2]) - 1], sd = Number(sm[3]);
+      const ey = Number(em[1]) + 543, eMo = THAI_MONTHS_SHORT[Number(em[2]) - 1], ed = Number(em[3]);
+
+      if (sy === ey && sm[2] === em[2]) {
+        return `จ. ${sd} – อา. ${ed} ${eMo} ${ey}`;
+      }
+      if (sy === ey) {
+        return `จ. ${sd} ${sMo} – อา. ${ed} ${eMo} ${ey}`;
+      }
+      return `จ. ${sd} ${sMo} ${sy} – อา. ${ed} ${eMo} ${ey}`;
+    }
+
+    function getCurrentWeekMonday() {
+      return getMondayYMD(getTodayBangkok().date);
+    }
+
+    function ensureFoodWeekSelected() {
+      if (!selectedFoodWeekStart || !/^\d{4}-\d{2}-\d{2}$/.test(selectedFoodWeekStart)) {
+        selectedFoodWeekStart = getCurrentWeekMonday();
+      }
+    }
+
+    function getFoodExpensesAll(ignoreSender = false) {
+      return rawData.filter(r =>
+        r.category === FOOD_CATEGORY &&
+        /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || "")) &&
+        (ignoreSender || selectedSender === "ALL" || r.sender === selectedSender)
+      );
+    }
+
+    function getFoodExpensesInWeek(mondayYmd, ignoreSender = false) {
+      const sundayYmd = addDaysYMD(mondayYmd, 6);
+      return getFoodExpensesAll(ignoreSender)
+        .filter(r => r.date >= mondayYmd && r.date <= sundayYmd)
+        .sort((a, b) => `${b.date || ""} ${b.time || ""}`.localeCompare(`${a.date || ""} ${a.time || ""}`));
+    }
+
+    function updateWeeklyFoodNavBadge() {
+      const badge = document.getElementById("navFoodWeekBadge");
+      if (!badge) return;
+      const curMon = getCurrentWeekMonday();
+      const total = getFoodExpensesInWeek(curMon, false).reduce((s, r) => s + r.amount, 0);
+      badge.textContent = "฿" + Math.round(total).toLocaleString("th-TH");
+    }
+
+    function switchMainPage(page) {
+      const target = page === "food-weekly" ? "food-weekly" : "overview";
+      activeMainPage = target;
+
+      document.getElementById("overviewPage").classList.toggle("hidden", target !== "overview");
+      document.getElementById("foodWeeklyPage").classList.toggle("hidden", target !== "food-weekly");
+
+      document.getElementById("navPageOverview").classList.toggle("active", target === "overview");
+      document.getElementById("navPageFoodWeekly").classList.toggle("active", target === "food-weekly");
+      document.getElementById("mobileNavOverview")?.classList.toggle("active", target === "overview");
+      document.getElementById("mobileNavFoodWeekly")?.classList.toggle("active", target === "food-weekly");
+
+      try {
+        history.replaceState(null, "", target === "food-weekly" ? "#food-weekly" : "#overview");
+      } catch (_) {}
+
+      if (target === "food-weekly") {
+        ensureFoodWeekSelected();
+        renderFoodWeeklyPage();
+      } else {
+        updateDailyChart();
+        updateCategoryChart();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function shiftFoodWeek(deltaWeeks) {
+      ensureFoodWeekSelected();
+      selectedFoodWeekStart = addDaysYMD(selectedFoodWeekStart, deltaWeeks * 7);
+      selectedFoodDay = "ALL";
+      renderFoodWeeklyPage();
+    }
+
+    function onFoodWeekSelectChange() {
+      const val = document.getElementById("foodWeekSelect").value;
+      if (val) {
+        selectedFoodWeekStart = val;
+        selectedFoodDay = "ALL";
+        renderFoodWeeklyPage();
+      }
+    }
+
+    function jumpToCurrentFoodWeek() {
+      selectedFoodWeekStart = getCurrentWeekMonday();
+      selectedFoodDay = "ALL";
+      renderFoodWeeklyPage();
+    }
+
+    function toggleFoodDayFilter(ymd) {
+      selectedFoodDay = selectedFoodDay === ymd ? "ALL" : ymd;
+      renderFoodWeeklyPage();
+    }
+
+    function clearFoodDayFilter() {
+      selectedFoodDay = "ALL";
+      renderFoodWeeklyPage();
+    }
+
+    function openAddFoodModal() {
+      openAddModal("manual");
+      const catSel = document.getElementById("addCategory");
+      if (catSel) catSel.value = FOOD_CATEGORY;
+      if (selectedFoodDay !== "ALL") {
+        document.getElementById("addDate").value = selectedFoodDay;
+      } else if (selectedFoodWeekStart) {
+        const today = getTodayBangkok().date;
+        const sun = addDaysYMD(selectedFoodWeekStart, 6);
+        if (today < selectedFoodWeekStart || today > sun) {
+          document.getElementById("addDate").value = selectedFoodWeekStart;
+        }
+      }
+    }
+
+    function openFoodBudgetModal() {
+      document.getElementById("foodBudgetAmountInput").value = foodWeeklyBudget > 0 ? foodWeeklyBudget : "";
+      openModal("foodBudgetModal");
+    }
+
+    function saveFoodWeeklyBudget() {
+      const val = Math.max(0, Number(document.getElementById("foodBudgetAmountInput").value) || 0);
+      foodWeeklyBudget = val;
+      localStorage.setItem("slip_food_weekly_budget", String(val));
+      closeModal("foodBudgetModal");
+      renderFoodWeeklyPage();
+      showToast(val > 0 ? `ตั้งงบค่าอาหารสัปดาห์ละ ${formatTHB(val)} แล้ว` : "ปิดการแสดงงบอาหารรายสัปดาห์แล้ว", "success");
+    }
+
+    function renderFoodWeeklyPage() {
+      ensureFoodWeekSelected();
+      const todayYmd = getTodayBangkok().date;
+      const currentMon = getCurrentWeekMonday();
+      const monYmd = selectedFoodWeekStart;
+      const sunYmd = addDaysYMD(monYmd, 6);
+
+      // Reset day filter if it falls outside the selected week
+      if (selectedFoodDay !== "ALL" && (selectedFoodDay < monYmd || selectedFoodDay > sunYmd)) {
+        selectedFoodDay = "ALL";
+      }
+
+      // 1. Header & Week Dropdown
+      const isCurrentWeek = monYmd === currentMon;
+      const isFutureWeek = monYmd > currentMon;
+      document.getElementById("foodWeekRangeTitle").textContent = formatWeekRangeTH(monYmd);
+      const chip = document.getElementById("foodWeekStatusChip");
+      chip.textContent = isCurrentWeek ? "สัปดาห์นี้" : isFutureWeek ? "สัปดาห์ล่วงหน้า" : "สัปดาห์ย้อนหลัง";
+      chip.classList.toggle("current", isCurrentWeek);
+      document.getElementById("foodBackToCurrentWeekBtn").classList.toggle("hidden", isCurrentWeek);
+
+      // Build selectable weeks (current + past 11 weeks + any week with food data + selected week)
+      const weekTotals = {};
+      getFoodExpensesAll(false).forEach(r => {
+        const w = getMondayYMD(r.date);
+        if (w) weekTotals[w] = (weekTotals[w] || 0) + r.amount;
+      });
+      const weekSet = new Set(Object.keys(weekTotals));
+      for (let i = 0; i < 12; i++) weekSet.add(addDaysYMD(currentMon, -i * 7));
+      weekSet.add(monYmd);
+      const sortedWeeks = [...weekSet].sort().reverse();
+
+      const weekSelect = document.getElementById("foodWeekSelect");
+      weekSelect.innerHTML = sortedWeeks.map(w => {
+        const prefix = w === currentMon ? "สัปดาห์นี้ • " : "";
+        const sum = weekTotals[w] || 0;
+        const sumText = sum > 0 ? ` (฿${Math.round(sum).toLocaleString("th-TH")})` : "";
+        return `<option value="${w}" ${w === monYmd ? "selected" : ""}>${prefix}${formatWeekRangeTH(w)}${sumText}</option>`;
+      }).join("");
+
+      // 2. Gather Selected Week Data
+      const weekAllSenders = getFoodExpensesInWeek(monYmd, true);
+      const weekItems = weekAllSenders.filter(r => selectedSender === "ALL" || r.sender === selectedSender);
+      const prevMon = addDaysYMD(monYmd, -7);
+      const prevWeekTotal = getFoodExpensesInWeek(prevMon, false).reduce((s, r) => s + r.amount, 0);
+      const total = weekItems.reduce((s, r) => s + r.amount, 0);
+      const count = weekItems.length;
+
+      // 7-day Mon..Sun breakdown
+      const weekDays = [];
+      for (let i = 0; i < 7; i++) {
+        const d = addDaysYMD(monYmd, i);
+        const dayTotal = weekItems.filter(r => r.date === d).reduce((s, r) => s + r.amount, 0);
+        weekDays.push({
+          index: i,
+          ymd: d,
+          dow: THAI_DAYS_SHORT[i],
+          shortDate: formatDateShortTH(d),
+          isToday: d === todayYmd,
+          total: dayTotal
+        });
+      }
+
+      // 3. KPI 1: Total + WoW Comparison
+      document.getElementById("foodKpiTotal").textContent = formatTHB(total);
+      document.getElementById("foodKpiRangeLabel").textContent =
+        `${formatWeekRangeTH(monYmd)}${selectedSender === "ALL" ? " • ทุกคน" : ` • ${selectedSender}`}`;
+
+      const wowBadge = document.getElementById("foodKpiWowBadge");
+      if (prevWeekTotal > 0) {
+        const diffPct = ((total - prevWeekTotal) / prevWeekTotal) * 100;
+        const sign = diffPct > 0 ? "+" : "";
+        wowBadge.textContent = `${sign}${diffPct.toFixed(1)}% เทียบสัปดาห์ก่อน`;
+        wowBadge.className = "delta-badge " + (diffPct > 2 ? "delta-up" : diffPct < -2 ? "delta-down" : "delta-flat");
+        wowBadge.classList.remove("hidden");
+      } else {
+        wowBadge.classList.add("hidden");
+      }
+
+      // 4. KPI 2: Weekly Food Budget
+      const elapsedDays = isCurrentWeek
+        ? Math.min(7, Math.max(1, getDayIndexMon0(todayYmd) + 1))
+        : 7;
+      const daysLeftInWeek = isCurrentWeek ? Math.max(1, 8 - elapsedDays) : 7;
+
+      const fbText = document.getElementById("foodBudgetText");
+      const fbFill = document.getElementById("foodBudgetFill");
+      const fbSub = document.getElementById("foodBudgetSub");
+      const fbPct = document.getElementById("foodBudgetPct");
+
+      if (foodWeeklyBudget > 0) {
+        const pct = (total / foodWeeklyBudget) * 100;
+        const remain = foodWeeklyBudget - total;
+        fbText.textContent = `${formatTHB(total)} / ${formatTHB(foodWeeklyBudget)}`;
+        fbFill.style.width = `${Math.min(100, pct).toFixed(1)}%`;
+        fbFill.className = "progress-fill" + (pct >= 100 ? " over" : pct >= 80 ? " warn" : "");
+        if (remain >= 0) {
+          fbSub.textContent = isCurrentWeek
+            ? `เหลือ ${formatTHB(remain)} • เฉลี่ยใช้ได้ ${formatTHB(remain / daysLeftInWeek)}/วัน`
+            : `ประหยัดจากงบไป ${formatTHB(remain)}`;
+        } else {
+          fbSub.textContent = `เกินงบอาหารสัปดาห์นี้แล้ว ${formatTHB(Math.abs(remain))}`;
+        }
+        fbPct.textContent = `${pct.toFixed(0)}%`;
+        fbPct.style.color = pct >= 100 ? "var(--danger)" : pct >= 80 ? "var(--warning)" : "var(--text-secondary)";
+      } else {
+        fbText.textContent = "ยังไม่ตั้งงบ";
+        fbFill.style.width = "0%";
+        fbFill.className = "progress-fill";
+        fbSub.textContent = `กด "ตั้งงบ/สัปดาห์" เพื่อคุมค่าอาหารรายสัปดาห์`;
+        fbPct.textContent = "";
+      }
+
+      // 5. KPI 3: Daily Average & Peak Day
+      const dailyAvg = elapsedDays > 0 ? total / elapsedDays : 0;
+      const mealAvg = count > 0 ? total / count : 0;
+      document.getElementById("foodKpiDailyAvg").textContent = `${formatTHB(dailyAvg)} / วัน`;
+      document.getElementById("foodKpiCountMeta").textContent =
+        `${count.toLocaleString("th-TH")} รายการ • เฉลี่ย ${formatTHB(mealAvg)} / รายการ` +
+        (isCurrentWeek ? ` (หาร ${elapsedDays} วัน)` : " (หาร 7 วัน)");
+
+      const peakDay = [...weekDays].sort((a, b) => b.total - a.total)[0];
+      if (peakDay && peakDay.total > 0) {
+        document.getElementById("foodKpiPeakDay").textContent = `${peakDay.dow} ${peakDay.shortDate}`;
+        document.getElementById("foodKpiPeakAmt").textContent = formatTHB(peakDay.total);
+      } else {
+        document.getElementById("foodKpiPeakDay").textContent = "-";
+        document.getElementById("foodKpiPeakAmt").textContent = "฿0.00";
+      }
+
+      // 6. KPI 4: Sender Split (Food Only)
+      const allSenders = [...new Set(rawData.map(r => r.sender || "ไม่ระบุผู้ส่ง"))];
+      const baseTotal = weekAllSenders.reduce((s, r) => s + r.amount, 0);
+      const senderTotals = {};
+      weekAllSenders.forEach(r => { senderTotals[r.sender] = (senderTotals[r.sender] || 0) + r.amount; });
+
+      const barEl = document.getElementById("foodSenderSplitBar");
+      const legendEl = document.getElementById("foodSenderSplitLegend");
+      const dark = isDarkMode();
+
+      if (baseTotal <= 0) {
+        barEl.innerHTML = "";
+        legendEl.innerHTML = `<span style="color:var(--text-muted);">ยังไม่มีข้อมูลในสัปดาห์นี้</span>`;
+      } else {
+        const entries = Object.entries(senderTotals).sort((a, b) => b[1] - a[1]);
+        barEl.innerHTML = entries.map(([s, amt]) => {
+          const pct = (amt / baseTotal) * 100;
+          const c = getSenderColor(s, allSenders);
+          const col = dark ? c.darkHex : c.hex;
+          const opacity = selectedSender === "ALL" || selectedSender === s ? 1 : 0.3;
+          return `<div style="width:${pct.toFixed(2)}%; background:${col}; opacity:${opacity}; transition:opacity 0.2s;" title="${escapeHtml(s)}: ${formatTHB(amt)}"></div>`;
+        }).join("");
+
+        legendEl.innerHTML = entries.map(([s, amt]) => {
+          const pct = ((amt / baseTotal) * 100).toFixed(0);
+          const c = getSenderColor(s, allSenders);
+          const col = dark ? c.darkHex : c.hex;
+          const focused = selectedSender === s ? "focused" : "";
+          return `
+            <div class="sender-legend-row ${focused}">
+              <span style="display:flex; align-items:center; gap:6px; min-width:0;">
+                <span class="dot" style="background:${col}; width:8px; height:8px;"></span>
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(s)}</span>
+              </span>
+              <span class="tabular-nums" style="white-space:nowrap;">${formatTHB(amt)} (${pct}%)</span>
+            </div>`;
+        }).join("");
+      }
+
+      // 7. Interactive 7-Day Strip (Mon -> Sun)
+      document.getElementById("foodDayStrip").innerHTML = weekDays.map(d => {
+        const cls = [
+          "day-chip",
+          d.isToday ? "today" : "",
+          selectedFoodDay === d.ymd ? "active" : "",
+          d.total <= 0 ? "zero" : ""
+        ].filter(Boolean).join(" ");
+        const amtLabel = d.total > 0 ? `฿${Math.round(d.total).toLocaleString("th-TH")}` : "฿0";
+        return `
+          <button class="${cls}" onclick="toggleFoodDayFilter('${d.ymd}')" title="กรองเฉพาะ ${d.dow} ${d.shortDate}">
+            <span class="day-chip-dow">${d.dow}${d.isToday ? " •" : ""}</span>
+            <span class="day-chip-date tabular-nums">${d.shortDate}</span>
+            <span class="day-chip-amt tabular-nums">${amtLabel}</span>
+          </button>`;
+      }).join("");
+
+      // 8. Charts + Top Merchants + Transactions
+      renderFoodWeekDailyChart(weekDays, weekItems, allSenders, dark);
+      renderFoodWeekTrendChart(monYmd, dark);
+      renderFoodTopMerchants(weekItems);
+      renderFoodWeekTransactions(weekItems, allSenders, dark);
+    }
+
+    function renderFoodWeekDailyChart(weekDays, weekItems, allSenders, dark) {
+      const ctx = document.getElementById("foodWeekDailyChart").getContext("2d");
+      if (foodWeekDailyChartInstance) foodWeekDailyChartInstance.destroy();
+
+      const activeSenders = selectedSender === "ALL" ? (allSenders.length ? allSenders : ["ทั้งหมด"]) : [selectedSender];
+      const labels = weekDays.map(d => `${d.dow} ${d.shortDate}`);
+
+      const datasets = activeSenders.map(sender => {
+        const c = getSenderColor(sender, allSenders);
+        return {
+          label: sender,
+          data: weekDays.map(d =>
+            weekItems.filter(r => r.date === d.ymd && (allSenders.length === 0 || r.sender === sender)).reduce((s, r) => s + r.amount, 0)
+          ),
+          backgroundColor: dark ? c.darkHex : c.hex,
+          borderRadius: 8,
+          maxBarThickness: 38
+        };
+      });
+
+      const textColor = dark ? "#B69B82" : "#8E7560";
+      const gridColor = dark ? "rgba(229, 191, 137, 0.1)" : "rgba(111, 88, 73, 0.1)";
+
+      foodWeekDailyChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (elements && elements.length > 0) {
+              const dayObj = weekDays[elements[0].index];
+              if (dayObj) toggleFoodDayFilter(dayObj.ymd);
+            }
+          },
+          plugins: {
+            legend: { display: activeSenders.length > 1, position: "top", labels: { color: textColor, usePointStyle: true, boxWidth: 8 } },
+            tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatTHB(c.parsed.y)}` } }
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { color: textColor } },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: { color: textColor, callback: v => "฿" + v.toLocaleString("th-TH") }
+            }
+          }
+        }
+      });
+    }
+
+    function renderFoodWeekTrendChart(selectedMonYmd, dark) {
+      const ctx = document.getElementById("foodWeekTrendChart").getContext("2d");
+      if (foodWeekTrendChartInstance) foodWeekTrendChartInstance.destroy();
+
+      const weeks = [];
+      for (let i = 7; i >= 0; i--) {
+        const mon = addDaysYMD(selectedMonYmd, -i * 7);
+        const sum = getFoodExpensesInWeek(mon, false).reduce((s, r) => s + r.amount, 0);
+        weeks.push({ mon, label: formatDateShortTH(mon), sum, isSelected: mon === selectedMonYmd });
+      }
+
+      const textColor = dark ? "#B69B82" : "#8E7560";
+      const gridColor = dark ? "rgba(229, 191, 137, 0.1)" : "rgba(111, 88, 73, 0.1)";
+      const activeCol = dark ? "#E5BF89" : "#6F5849";
+      const mutedCol = dark ? "rgba(167, 139, 113, 0.42)" : "rgba(167, 139, 113, 0.45)";
+
+      foodWeekTrendChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: weeks.map(w => w.label),
+          datasets: [{
+            label: "ค่าอาหาร/สัปดาห์",
+            data: weeks.map(w => w.sum),
+            backgroundColor: weeks.map(w => w.isSelected ? activeCol : mutedCol),
+            borderRadius: 7,
+            maxBarThickness: 30
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (elements && elements.length > 0) {
+              const target = weeks[elements[0].index];
+              if (target && target.mon !== selectedFoodWeekStart) {
+                selectedFoodWeekStart = target.mon;
+                selectedFoodDay = "ALL";
+                renderFoodWeeklyPage();
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => {
+                  const idx = items[0]?.dataIndex;
+                  return idx !== undefined ? formatWeekRangeTH(weeks[idx].mon) : "";
+                },
+                label: c => `ค่าอาหารรวม: ${formatTHB(c.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } },
+            y: {
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: { color: textColor, callback: v => "฿" + v.toLocaleString("th-TH") }
+            }
+          }
+        }
+      });
+    }
+
+    function renderFoodTopMerchants(weekItems) {
+      const container = document.getElementById("foodTopMerchants");
+      if (weekItems.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:0.8rem; padding:12px;">ยังไม่มีรายการอาหารในสัปดาห์นี้</div>`;
+        return;
+      }
+
+      const map = {};
+      weekItems.forEach(r => {
+        const key = (r.recipient || "ไม่ระบุร้าน").trim();
+        if (!map[key]) map[key] = { amt: 0, count: 0 };
+        map[key].amt += r.amount;
+        map[key].count += 1;
+      });
+      const total = weekItems.reduce((s, r) => s + r.amount, 0);
+      const top = Object.entries(map).sort((a, b) => b[1].amt - a[1].amt).slice(0, 6);
+
+      container.innerHTML = top.map(([name, info]) => {
+        const pct = total > 0 ? ((info.amt / total) * 100).toFixed(0) : "0";
+        return `
+          <div class="cat-row" style="cursor:default;">
+            <span style="display:flex; align-items:center; gap:8px; min-width:0;">
+              <span class="dot" style="background:var(--accent);"></span>
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(name)} <span style="color:var(--text-muted); font-size:0.74rem;">(${info.count} ครั้ง)</span></span>
+            </span>
+            <span class="tabular-nums" style="white-space:nowrap; font-weight:600;">${formatTHB(info.amt)} <span style="color:var(--text-muted); font-weight:400;">(${pct}%)</span></span>
+          </div>`;
+      }).join("");
+    }
+
+    function renderFoodWeekTransactions(weekItems, allSenders, dark) {
+      const items = selectedFoodDay === "ALL"
+        ? weekItems
+        : weekItems.filter(r => r.date === selectedFoodDay);
+
+      const chip = document.getElementById("foodDayFilterChip");
+      if (selectedFoodDay !== "ALL") {
+        document.getElementById("foodDayFilterChipText").textContent = `เฉพาะ ${formatDateWithDowTH(selectedFoodDay)}`;
+        chip.classList.remove("hidden");
+      } else {
+        chip.classList.add("hidden");
+      }
+
+      document.getElementById("foodTableCount").textContent = items.length.toLocaleString("th-TH");
+      const tbody = document.getElementById("foodTxTableBody");
+      const mobileList = document.getElementById("foodMobileTxList");
+      const emptyEl = document.getElementById("foodEmptyState");
+
+      if (items.length === 0) {
+        tbody.innerHTML = "";
+        mobileList.innerHTML = "";
+        emptyEl.textContent = selectedFoodDay === "ALL"
+          ? "ยังไม่มีรายการอาหารและเครื่องดื่มในสัปดาห์นี้"
+          : `ไม่มีรายการอาหารและเครื่องดื่มในวัน ${formatDateWithDowTH(selectedFoodDay)}`;
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      const allCats = getAllCategories();
+
+      tbody.innerHTML = items.map(r => {
+        const sc = getSenderColor(r.sender, allSenders);
+        const sBg = dark ? sc.darkBg : sc.bg;
+        const sText = dark ? sc.darkText : sc.text;
+        const catCol = CATEGORY_COLORS[r.category] || "#6F5849";
+
+        return `
+          <tr>
+            <td style="white-space:nowrap;">
+              <div class="tabular-nums" style="font-weight:600;">${escapeHtml(formatDateWithDowTH(r.date))}</div>
+              <div class="tabular-nums" style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(r.date)} ${escapeHtml(r.time || "")}</div>
+            </td>
+            <td>
+              <span class="sender-tag" style="background:${sBg}; color:${sText};">${escapeHtml(r.sender)}</span>
+            </td>
+            <td style="font-weight:600;">${escapeHtml(r.recipient || "-")}</td>
+            <td style="color:var(--text-muted); white-space:nowrap;">${escapeHtml(r.bank || "-")}</td>
+            <td>
+              <select class="cat-select-inline" style="border-left:4px solid ${catCol};" onchange="updateRowCategory(${r._id}, this.value)">
+                ${allCats.map(c => `<option value="${escapeHtml(c)}" ${c === r.category ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}
+              </select>
+            </td>
+            <td class="note-cell" title="${escapeHtml(r.note || "")}">${escapeHtml(r.note || "-")}</td>
+            <td class="text-right tabular-nums" style="font-weight:700; white-space:nowrap;">${formatTHB(r.amount)}</td>
+            <td class="text-center" style="white-space:nowrap;">
+              <div class="row-actions">
+                <button class="icon-action" onclick="openEditModal(${r._id})" title="แก้ไขรายการ" aria-label="แก้ไข">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
+                <button class="icon-action delete" onclick="deleteRow(${r._id})" title="ลบรายการ" aria-label="ลบ">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>`;
+      }).join("");
+
+      mobileList.innerHTML = items.map(r => {
+        const sc = getSenderColor(r.sender, allSenders);
+        const sBg = dark ? sc.darkBg : sc.bg;
+        const sText = dark ? sc.darkText : sc.text;
+        const catCol = CATEGORY_COLORS[r.category] || "#6F5849";
+
+        return `
+          <div class="tx-card">
+            <div class="tx-card-top">
+              <div style="min-width:0;">
+                <div class="tx-card-title">${escapeHtml(r.recipient || "-")}</div>
+                <div class="tx-card-meta">
+                  <span class="sender-tag" style="background:${sBg}; color:${sText};">${escapeHtml(r.sender)}</span>
+                  <span class="tabular-nums">${escapeHtml(formatDateWithDowTH(r.date))} ${escapeHtml(r.time || "")}</span>
+                  ${r.bank ? `<span>• ${escapeHtml(r.bank)}</span>` : ""}
+                </div>
+              </div>
+              <div class="tx-card-amount tabular-nums">${formatTHB(r.amount)}</div>
+            </div>
+            ${r.note ? `<div style="font-size:0.79rem; color:var(--text-muted);">📝 ${escapeHtml(r.note)}</div>` : ""}
+            <div class="tx-card-bottom">
+              <select class="cat-select-inline" style="border-left:4px solid ${catCol};" onchange="updateRowCategory(${r._id}, this.value)">
+                ${allCats.map(c => `<option value="${escapeHtml(c)}" ${c === r.category ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}
+              </select>
+              <div class="row-actions">
+                <button class="btn btn-outline btn-sm" onclick="openEditModal(${r._id})">แก้ไข</button>
+                <button class="btn btn-danger-soft btn-sm" onclick="deleteRow(${r._id})">ลบ</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
     // Export CSV (UTF-8 BOM for Thai Excel)
     function exportCSV() {
-      if (filteredData.length === 0) return showToast("ไม่มีข้อมูลสำหรับ Export", "error");
+      let rowsToExport = filteredData;
+      let filename = `sliptracker_${document.getElementById("monthFilter").value === "ALL" ? "all" : document.getElementById("monthFilter").value}.csv`;
+
+      if (activeMainPage === "food-weekly") {
+        ensureFoodWeekSelected();
+        const weekItems = getFoodExpensesInWeek(selectedFoodWeekStart, false);
+        rowsToExport = selectedFoodDay === "ALL" ? weekItems : weekItems.filter(r => r.date === selectedFoodDay);
+        filename = `sliptracker_food_week_${selectedFoodWeekStart}.csv`;
+      }
+
+      if (rowsToExport.length === 0) return showToast("ไม่มีข้อมูลสำหรับ Export", "error");
       const headers = ["วันที่", "เวลา", "ผู้ส่ง", "ธนาคาร", "ผู้รับ/ร้านค้า", "ยอดเงิน", "หมวดหมู่", "หมายเหตุ"];
       const csvRows = [
         headers.join(","),
-        ...filteredData.map(r => [r.date, r.time, r.sender, r.bank, r.recipient, r.amount, r.category, r.note]
+        ...rowsToExport.map(r => [r.date, r.time, r.sender, r.bank, r.recipient, r.amount, r.category, r.note]
           .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
       ];
       const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      const month = document.getElementById("monthFilter").value;
       a.href = url;
-      a.download = `sliptracker_${month === "ALL" ? "all" : month}.csv`;
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
       showToast("ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว", "success");
@@ -2816,7 +3900,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        ["addModal", "editModal", "budgetModal", "connectModal"].forEach(closeModal);
+        ["addModal", "editModal", "budgetModal", "foodBudgetModal", "connectModal"].forEach(closeModal);
       }
     });
 
@@ -2873,6 +3957,15 @@
 
     // Boot
     initTheme();
+    if (window.location.hash === "#food-weekly") {
+      activeMainPage = "food-weekly";
+      document.getElementById("overviewPage").classList.add("hidden");
+      document.getElementById("foodWeeklyPage").classList.remove("hidden");
+      document.getElementById("navPageOverview").classList.remove("active");
+      document.getElementById("navPageFoodWeekly").classList.add("active");
+      document.getElementById("mobileNavOverview")?.classList.remove("active");
+      document.getElementById("mobileNavFoodWeekly")?.classList.add("active");
+    }
     if (isLiveConnected()) {
       fetchExpenses();
     } else {
