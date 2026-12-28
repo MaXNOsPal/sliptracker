@@ -161,7 +161,7 @@ fun SlipTrackerApp(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var selectedTab by remember { mutableIntStateOf(if (sharedImageUri != null) 2 else 0) }
+    var selectedTab by remember { mutableIntStateOf(if (sharedImageUri != null) 3 else 0) }
     var expenses by remember { mutableStateOf<List<ExpenseItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
     var selectedSender by remember { mutableStateOf("ทั้งหมด") }
@@ -174,7 +174,7 @@ fun SlipTrackerApp(
     LaunchedEffect(sharedImageUri) {
         if (sharedImageUri != null) {
             pendingSlipUri = sharedImageUri
-            selectedTab = 2
+            selectedTab = 3
             onConsumeSharedImage()
         }
     }
@@ -262,7 +262,7 @@ fun SlipTrackerApp(
                             )
                         }
                     }
-                    if (selectedTab == 0 || selectedTab == 1) {
+                    if (selectedTab in 0..2) {
                         IconButton(onClick = { refreshData() }, enabled = !isLoading) {
                             Icon(Icons.Default.Refresh, contentDescription = "รีเฟรช")
                         }
@@ -276,56 +276,65 @@ fun SlipTrackerApp(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
                     icon = { Icon(Icons.Default.List, contentDescription = null) },
-                    label = { Text("รายการ") }
+                    label = { Text("รายการ", maxLines = 1) }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
                     icon = { Icon(Icons.Default.Dashboard, contentDescription = null) },
-                    label = { Text("Dashboard") }
+                    label = { Text("ภาพรวม", maxLines = 1) }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Default.AddCircleOutline, contentDescription = null) },
-                    label = { Text("เพิ่มรายจ่าย") }
+                    icon = { Icon(Icons.Default.Restaurant, contentDescription = null) },
+                    label = { Text("อาหาร", maxLines = 1) }
                 )
                 NavigationBarItem(
                     selected = selectedTab == 3,
                     onClick = { selectedTab = 3 },
+                    icon = { Icon(Icons.Default.AddCircleOutline, contentDescription = null) },
+                    label = { Text("เพิ่ม", maxLines = 1) }
+                )
+                NavigationBarItem(
+                    selected = selectedTab == 4,
+                    onClick = { selectedTab = 4 },
                     icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                    label = { Text("ตั้งค่า") }
+                    label = { Text("ตั้งค่า", maxLines = 1) }
                 )
             }
         }
     ) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+            val handleUpdateItem: (ExpenseItem) -> Unit = { updated ->
+                scope.launch {
+                    api.updateExpense(updated)
+                        .onSuccess {
+                            expenses = expenses.map { if (it.row == updated.row) updated else it }
+                            snackbarHostState.showSnackbar("บันทึกการแก้ไขเรียบร้อยแล้ว")
+                        }
+                        .onFailure { snackbarHostState.showSnackbar("แก้ไขไม่สำเร็จ: ${it.message}") }
+                }
+            }
+            val handleDeleteItem: (ExpenseItem) -> Unit = { item ->
+                scope.launch {
+                    api.deleteExpense(item.row)
+                        .onSuccess {
+                            snackbarHostState.showSnackbar("ลบรายการแล้ว")
+                            refreshData()
+                        }
+                        .onFailure { snackbarHostState.showSnackbar("ลบไม่สำเร็จ: ${it.message}") }
+                }
+            }
+
             when (selectedTab) {
                 0 -> TransactionsTab(
                     expenses = expenses,
                     isLoading = isLoading,
                     selectedSender = selectedSender,
                     onSelectSender = { selectedSender = it },
-                    onUpdateItem = { updated ->
-                        scope.launch {
-                            api.updateExpense(updated)
-                                .onSuccess {
-                                    expenses = expenses.map { if (it.row == updated.row) updated else it }
-                                    snackbarHostState.showSnackbar("บันทึกการแก้ไขเรียบร้อยแล้ว")
-                                }
-                                .onFailure { snackbarHostState.showSnackbar("แก้ไขไม่สำเร็จ: ${it.message}") }
-                        }
-                    },
-                    onDeleteItem = { item ->
-                        scope.launch {
-                            api.deleteExpense(item.row)
-                                .onSuccess {
-                                    snackbarHostState.showSnackbar("ลบรายการแล้ว")
-                                    refreshData()
-                                }
-                                .onFailure { snackbarHostState.showSnackbar("ลบไม่สำเร็จ: ${it.message}") }
-                        }
-                    }
+                    onUpdateItem = handleUpdateItem,
+                    onDeleteItem = handleDeleteItem
                 )
 
                 1 -> SummaryDashboardTab(
@@ -336,7 +345,18 @@ fun SlipTrackerApp(
                     onSelectSender = { selectedSender = it }
                 )
 
-                2 -> AddExpenseTab(
+                2 -> WeeklyFoodTab(
+                    expenses = expenses,
+                    settings = settings,
+                    isLoading = isLoading,
+                    selectedSender = selectedSender,
+                    onSelectSender = { selectedSender = it },
+                    onUpdateItem = handleUpdateItem,
+                    onDeleteItem = handleDeleteItem,
+                    onBudgetSaved = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                )
+
+                3 -> AddExpenseTab(
                     api = api,
                     settings = settings,
                     pendingSlipUri = pendingSlipUri,
@@ -354,7 +374,7 @@ fun SlipTrackerApp(
                     }
                 )
 
-                3 -> SettingsTab(
+                4 -> SettingsTab(
                     settings = settings,
                     api = api,
                     availableUpdate = availableUpdate,

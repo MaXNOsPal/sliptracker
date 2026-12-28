@@ -33,6 +33,10 @@ class SettingsStore(context: Context) {
         get() = prefs.getFloat("monthly_budget", 0f).toDouble()
         set(value) = prefs.edit().putFloat("monthly_budget", value.toFloat().coerceAtLeast(0f)).apply()
 
+    var weeklyFoodBudget: Double
+        get() = prefs.getFloat("weekly_food_budget", 0f).toDouble()
+        set(value) = prefs.edit().putFloat("weekly_food_budget", value.toFloat().coerceAtLeast(0f)).apply()
+
     var autoNotifyEnabled: Boolean
         get() = prefs.getBoolean("auto_notify_enabled", false)
         set(value) = prefs.edit().putBoolean("auto_notify_enabled", value).apply()
