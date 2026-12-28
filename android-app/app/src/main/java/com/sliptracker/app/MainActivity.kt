@@ -35,7 +35,10 @@ import com.sliptracker.app.data.EXPENSE_CATEGORIES
 import com.sliptracker.app.data.ExpenseItem
 import com.sliptracker.app.data.SettingsStore
 import com.sliptracker.app.data.SlipApiClient
+import com.sliptracker.app.update.AppUpdater
+import com.sliptracker.app.update.ReleaseUpdateInfo
 import kotlinx.coroutines.launch
+import java.io.File
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -164,6 +167,9 @@ fun SlipTrackerApp(
     var selectedSender by remember { mutableStateOf("ทั้งหมด") }
     var pendingSlipUri by remember { mutableStateOf<Uri?>(sharedImageUri) }
     var budgetState by remember { mutableDoubleStateOf(settings.monthlyBudget) }
+    var availableUpdate by remember { mutableStateOf<ReleaseUpdateInfo?>(null) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
+    var isCheckingUpdate by remember { mutableStateOf(false) }
 
     LaunchedEffect(sharedImageUri) {
         if (sharedImageUri != null) {
@@ -186,8 +192,39 @@ fun SlipTrackerApp(
         }
     }
 
+    fun checkUpdates(silent: Boolean) {
+        if (isCheckingUpdate) return
+        scope.launch {
+            isCheckingUpdate = true
+            AppUpdater.checkForUpdate()
+                .onSuccess { info ->
+                    if (info != null) {
+                        availableUpdate = info
+                        showUpdateDialog = true
+                    } else if (!silent) {
+                        snackbarHostState.showSnackbar("คุณใช้เวอร์ชันล่าสุดแล้ว (v${BuildConfig.VERSION_NAME})")
+                    }
+                }
+                .onFailure { err ->
+                    if (!silent) {
+                        snackbarHostState.showSnackbar("ตรวจสอบอัปเดตไม่สำเร็จ: ${err.message}")
+                    }
+                }
+            isCheckingUpdate = false
+        }
+    }
+
     LaunchedEffect(Unit) {
         refreshData()
+        checkUpdates(silent = true)
+    }
+
+    if (showUpdateDialog && availableUpdate != null) {
+        AppUpdateDialog(
+            info = availableUpdate!!,
+            onDismiss = { showUpdateDialog = false },
+            onError = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+        )
     }
 
     Scaffold(
@@ -216,6 +253,15 @@ fun SlipTrackerApp(
                     }
                 },
                 actions = {
+                    if (availableUpdate != null) {
+                        IconButton(onClick = { showUpdateDialog = true }) {
+                            Icon(
+                                Icons.Default.SystemUpdate,
+                                contentDescription = "มีอัปเดตใหม่",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                     if (selectedTab == 0 || selectedTab == 1) {
                         IconButton(onClick = { refreshData() }, enabled = !isLoading) {
                             Icon(Icons.Default.Refresh, contentDescription = "รีเฟรช")
@@ -311,6 +357,10 @@ fun SlipTrackerApp(
                 3 -> SettingsTab(
                     settings = settings,
                     api = api,
+                    availableUpdate = availableUpdate,
+                    isCheckingUpdate = isCheckingUpdate,
+                    onCheckUpdate = { checkUpdates(silent = false) },
+                    onOpenUpdateDialog = { showUpdateDialog = true },
                     onSaved = { msg ->
                         budgetState = settings.monthlyBudget
                         scope.launch {
@@ -1127,6 +1177,10 @@ fun AddExpenseTab(
 fun SettingsTab(
     settings: SettingsStore,
     api: SlipApiClient,
+    availableUpdate: ReleaseUpdateInfo?,
+    isCheckingUpdate: Boolean,
+    onCheckUpdate: () -> Unit,
+    onOpenUpdateDialog: () -> Unit,
     onSaved: (String) -> Unit,
     onError: (String) -> Unit
 ) {
@@ -1340,5 +1394,208 @@ fun SettingsTab(
                 }
             }
         }
+
+        // In-App Auto-Update Card
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "อัปเดตแอป (In-App Update)",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "เวอร์ชันปัจจุบัน: v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Icon(
+                        Icons.Default.SystemUpdate,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                if (availableUpdate != null) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            "พบเวอร์ชันใหม่ v${availableUpdate.versionName} พร้อมติดตั้งทับแอปเดิมได้เลย",
+                            modifier = Modifier.padding(10.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                    Button(
+                        onClick = onOpenUpdateDialog,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("อัปเดตเป็น v${availableUpdate.versionName}")
+                    }
+                }
+
+                OutlinedButton(
+                    enabled = !isCheckingUpdate,
+                    onClick = onCheckUpdate,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (isCheckingUpdate) "กำลังตรวจสอบเวอร์ชันล่าสุด..." else "ตรวจสอบอัปเดตตอนนี้")
+                }
+            }
+        }
     }
 }
+
+@Composable
+fun AppUpdateDialog(
+    info: ReleaseUpdateInfo,
+    onDismiss: () -> Unit,
+    onError: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var isDownloading by remember { mutableStateOf(false) }
+    var downloadProgress by remember { mutableIntStateOf(0) }
+    var downloadedApk by remember { mutableStateOf<File?>(null) }
+    var needsInstallPermission by remember { mutableStateOf(false) }
+
+    fun proceedInstall(apkFile: File) {
+        if (AppUpdater.canInstallPackages(context)) {
+            needsInstallPermission = false
+            AppUpdater.launchInstaller(context, apkFile)
+        } else {
+            needsInstallPermission = true
+        }
+    }
+
+    val sizeText = if (info.apkSizeBytes > 0) {
+        String.format(Locale.US, " (%.1f MB)", info.apkSizeBytes / (1024.0 * 1024.0))
+    } else {
+        ""
+    }
+
+    AlertDialog(
+        onDismissRequest = { if (!isDownloading) onDismiss() },
+        icon = { Icon(Icons.Default.SystemUpdate, contentDescription = null) },
+        title = { Text("มีอัปเดตใหม่ v${info.versionName}", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "เวอร์ชันปัจจุบัน v${BuildConfig.VERSION_NAME} → v${info.versionName}$sizeText",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        info.releaseNotes,
+                        modifier = Modifier.padding(10.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 8,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                if (isDownloading) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        LinearProgressIndicator(
+                            progress = { (downloadProgress / 100f).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Text(
+                            "กำลังดาวน์โหลดไฟล์อัปเดต... $downloadProgress%",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else if (needsInstallPermission && downloadedApk != null) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            "ดาวน์โหลดเสร็จแล้ว! กรุณากด 'เปิดสิทธิ์ติดตั้งแอป' เพื่อให้ SlipTracker อัปเดตทับแอปเดิมได้ (ตั้งค่าแค่ครั้งแรกครั้งเดียว) แล้วกดย้อนกลับมาแตะ 'ติดตั้งเลย'",
+                            modifier = Modifier.padding(10.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            when {
+                isDownloading -> {
+                    Button(onClick = {}, enabled = false) {
+                        Text("กำลังโหลด...")
+                    }
+                }
+                needsInstallPermission && downloadedApk != null -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { AppUpdater.openUnknownSourcesSettings(context) }) {
+                            Text("เปิดสิทธิ์ติดตั้งแอป")
+                        }
+                        Button(onClick = { proceedInstall(downloadedApk!!) }) {
+                            Text("ติดตั้งเลย")
+                        }
+                    }
+                }
+                downloadedApk != null -> {
+                    Button(onClick = { proceedInstall(downloadedApk!!) }) {
+                        Text("ติดตั้งเลย")
+                    }
+                }
+                else -> {
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                isDownloading = true
+                                downloadProgress = 0
+                                AppUpdater.downloadApk(context, info) { pct ->
+                                    downloadProgress = pct
+                                }.onSuccess { apkFile ->
+                                    downloadedApk = apkFile
+                                    isDownloading = false
+                                    proceedInstall(apkFile)
+                                }.onFailure { err ->
+                                    isDownloading = false
+                                    onError("ดาวน์โหลดอัปเดตไม่สำเร็จ: ${err.message}")
+                                }
+                            }
+                        }
+                    ) {
+                        Text("อัปเดตเลย")
+                    }
+                }
+            }
+        },
+        dismissButton = {
+            if (!isDownloading) {
+                TextButton(onClick = onDismiss) {
+                    Text("ไว้ทีหลัง")
+                }
+            }
+        }
+    )
+}
+

@@ -14,6 +14,8 @@ android-app/app/build/
 *.apk
 *.aab
 *.iml
+*.jks
+*.keystore
 
 # OS / Editor
 .DS_Store
